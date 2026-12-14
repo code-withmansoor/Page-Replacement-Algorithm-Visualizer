@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Replacement Algorithm Visualizer | OS Simulation</title>
+<link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-bs-spy="scroll" data-bs-target="#mainNav" data-bs-offset="80">
+
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top app-nav" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#home"><i class="bi bi-cpu-fill me-2"></i>PageSim</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="#simulator">Simulator</a></li>
+        <li class="nav-item"><a class="nav-link" href="#results">Results</a></li>
+        <li class="nav-item"><a class="nav-link" href="#learn">Learn</a></li>
+        <li class="nav-item"><a class="nav-link" href="#footer">About</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="home">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge bg-light text-primary mb-3"><i class="bi bi-mortarboard-fill me-1"></i>Operating Systems Simulation Project</span>
+        <h1 class="display-5 fw-bold">Page Replacement <span>Algorithm Visualizer</span></h1>
+        <p class="lead">An interactive tool that runs <b>FIFO</b>, <b>LRU</b> and <b>Optimal</b> page replacement on your own reference string, shows every step, and compares their performance.</p>
+        <a href="#simulator" class="btn btn-light btn-lg me-2"><i class="bi bi-play-circle-fill me-1"></i>Start Simulation</a>
+        <a href="#learn" class="btn btn-outline-light btn-lg"><i class="bi bi-book me-1"></i>Learn Concepts</a>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-demo" aria-hidden="true">
+          <div class="hd-row"><span>7</span><span>0</span><span>1</span><span>2</span><span>0</span><span>3</span></div>
+          <div class="hd-frames"><div class="hf f">7</div><div class="hf f">0</div><div class="hf f">1</div></div>
+          <small>Frames • Hit / Fault • Replacement</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="py-5" id="dashboard">
+  <div class="container">
+    <h2 class="section-title"><i class="bi bi-speedometer2"></i> Dashboard Overview</h2>
+    <div class="row g-3" id="overviewCards">
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-list-ol"></i><div><div class="stat-val" id="ovRefs">0</div><div class="stat-lbl">Page References</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-grid-3x3-gap"></i><div><div class="stat-val" id="ovFrames">0</div><div class="stat-lbl">Frames</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-diagram-3"></i><div><div class="stat-val" id="ovAlgos">0</div><div class="stat-lbl">Algorithms Run</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-trophy"></i><div><div class="stat-val" id="ovBest">—</div><div class="stat-lbl">Fewest Faults</div></div></div></div>
+    </div>
+    <p class="text-muted mt-3 mb-0 small">Cards update after you run a simulation below.</p>
+  </div>
+</section>
+
+<section class="py-5 bg-white" id="simulator">
+  <div class="container">
+    <h2 class="section-title"><i class="bi bi-sliders"></i> Algorithm Selection &amp; Input</h2>
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <label for="refInput" class="form-label fw-semibold">Page Reference String</label>
+            <input type="text" id="refInput" class="form-control form-control-lg" placeholder="7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2" autocomplete="off">
+            <div class="form-text">Non-negative whole numbers separated by commas or spaces (max 60 references).</div>
+          </div>
+          <div class="col-lg-2 col-6">
+            <label for="frameInput" class="form-label fw-semibold">Number of Frames</label>
+            <input type="number" id="frameInput" class="form-control form-control-lg" min="1" max="10" value="3">
+            <div class="form-text">1 to 10</div>
+          </div>
+          <div class="col-lg-4 col-6">
+            <label for="algoSelect" class="form-label fw-semibold">Algorithm</label>
+            <select id="algoSelect" class="form-select form-select-lg">
+              <option value="FIFO">FIFO</option>
+              <option value="LRU">LRU</option>
+              <option value="OPT">Optimal</option>
+              <option value="ALL" selected>Compare All</option>
+            </select>
+          </div>
+        </div>
+        <div id="errorBox" class="alert alert-danger mt-3 d-none" role="alert"></div>
+        <div class="mt-4 d-flex flex-wrap gap-2">
+          <button id="runBtn" class="btn btn-primary btn-lg"><i class="bi bi-play-fill me-1"></i>Run Simulation</button>
+          <button id="sampleBtn" class="btn btn-outline-primary btn-lg"><i class="bi bi-file-earmark-text me-1"></i>Load Sample Input</button>
+          <button id="resetBtn" class="btn btn-outline-secondary btn-lg"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="vizArea" class="d-none mt-5">
+      <h2 class="section-title"><i class="bi bi-eye"></i> Simulation Visualization</h2>
+      <ul class="nav nav-pills mb-3" id="algoTabs"></ul>
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-3" id="controls">
+            <button class="btn btn-outline-dark" id="firstBtn" title="Restart"><i class="bi bi-skip-start-fill"></i> Restart</button>
+            <button class="btn btn-outline-dark" id="prevBtn"><i class="bi bi-chevron-left"></i> Previous</button>
+            <button class="btn btn-success" id="playBtn"><i class="bi bi-play-fill"></i> Play</button>
+            <button class="btn btn-warning" id="pauseBtn"><i class="bi bi-pause-fill"></i> Pause</button>
+            <button class="btn btn-outline-dark" id="nextBtn">Next <i class="bi bi-chevron-right"></i></button>
+            <div class="ms-lg-auto d-flex align-items-center gap-2">
+              <label for="speedRange" class="small text-muted mb-0">Speed</label>
+              <input type="range" id="speedRange" class="form-range" min="1" max="5" value="3" style="width:110px">
+            </div>
+          </div>
+          <div class="legend mb-3">
+            <span><i class="dot hit"></i>Page Hit</span><span><i class="dot fault"></i>Page Fault</span><span><i class="dot current"></i>Current Step</span>
+          </div>
+          <div id="stepInfo" class="step-info"></div>
+          <div class="table-responsive mt-3"><div id="simTable"></div></div>
+        </div>
+      </div>
+      <div class="small text-muted mb-4"><i class="bi bi-info-circle"></i> Click any column header to jump to that step. Cells in the current step column are outlined in blue.</div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5" id="results">
+  <div class="container">
+    <h2 class="section-title"><i class="bi bi-bar-chart-line"></i> Performance Analysis &amp; Comparison</h2>
+    <div id="resultsEmpty" class="alert alert-info"><i class="bi bi-info-circle me-1"></i>Run a simulation to see performance results here.</div>
+    <div id="resultsArea" class="d-none">
+      <div id="winnerBanner" class="alert alert-success d-none"></div>
+      <div class="card shadow-sm border-0 mb-4"><div class="card-body">
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0" id="summaryTable"></table></div>
+        <p class="small text-muted mt-2 mb-0">Hit Ratio = (Hits / References) × 100 &nbsp;|&nbsp; Fault Ratio = (Faults / References) × 100</p>
+      </div></div>
+      <div class="row g-4 d-none" id="chartRow">
+        <div class="col-lg-7"><div class="card shadow-sm border-0 h-100"><div class="card-body"><h5 class="card-title">Page Faults Comparison</h5><div class="chart-box"><canvas id="faultChart"></canvas></div></div></div></div>
+        <div class="col-lg-5"><div class="card shadow-sm border-0 h-100"><div class="card-body"><h5 class="card-title">Hit vs Fault Ratio (%)</h5><div class="chart-box"><canvas id="ratioChart"></canvas></div></div></div></div>
+      </div>
+      <div id="allTables" class="mt-4"></div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-white" id="learn">
+  <div class="container">
+    <h2 class="section-title"><i class="bi bi-book-half"></i> Learn: Page Replacement</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-md-6 col-lg-4"><div class="learn-card"><h5>What is Virtual Memory?</h5><p>A technique that lets a program use more memory than the RAM installed. The OS keeps the needed parts of a program in RAM and the rest on disk.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="learn-card"><h5>What is a Page?</h5><p>A fixed-size block of a program's logical (virtual) address space, for example 4 KB.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="learn-card"><h5>What is a Page Frame?</h5><p>A fixed-size block of physical RAM that can hold exactly one page.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="learn-card"><h5>What is Page Replacement?</h5><p>When all frames are full and a new page is needed, the OS must choose a page already in memory to remove. The rule used to choose is the page replacement algorithm.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="learn-card hit-c"><h5>What is a Page Hit?</h5><p>The requested page is already in a frame, so no disk access is needed. Fast.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="learn-card fault-c"><h5>What is a Page Fault?</h5><p>The requested page is not in any frame. The OS must load it from disk, replacing a page if all frames are full. Slow.</p></div></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-4"><div class="algo-card"><h4><span class="badge bg-primary">FIFO</span> First In First Out</h4>
+        <p><b>Working:</b> Pages are kept in a queue in the order they entered memory. The oldest page (front of the queue) is replaced. A hit does not change the order.</p>
+        <p class="mb-1 text-success"><b>Advantages:</b></p><ul><li>Very simple to implement</li><li>Low overhead</li></ul>
+        <p class="mb-1 text-danger"><b>Disadvantages:</b></p><ul><li>May remove a heavily used page just because it is old</li><li>Suffers from Belady's anomaly (more frames can cause more faults)</li></ul></div></div>
+      <div class="col-lg-4"><div class="algo-card"><h4><span class="badge bg-info text-dark">LRU</span> Least Recently Used</h4>
+        <p><b>Working:</b> Replaces the page that has not been used for the longest time, assuming recently used pages will be used again soon (locality of reference). A hit updates the page's recent-use time.</p>
+        <p class="mb-1 text-success"><b>Advantages:</b></p><ul><li>Usually fewer faults than FIFO</li><li>No Belady's anomaly</li></ul>
+        <p class="mb-1 text-danger"><b>Disadvantages:</b></p><ul><li>Needs hardware or extra data to track usage</li><li>More overhead than FIFO</li></ul></div></div>
+      <div class="col-lg-4"><div class="algo-card"><h4><span class="badge bg-success">OPT</span> Optimal</h4>
+        <p><b>Working:</b> Looks ahead in the reference string and replaces the page whose next use is farthest in the future (or that is never used again).</p>
+        <p class="mb-1 text-success"><b>Advantages:</b></p><ul><li>Gives the minimum possible page faults for a given string</li><li>Used as a benchmark for other algorithms</li></ul>
+        <p class="mb-1 text-danger"><b>Disadvantages:</b></p><ul><li>Needs future knowledge, so it cannot be built in a real OS</li><li>Only useful for study and comparison</li></ul></div></div>
+    </div>
+    <div class="alert alert-secondary mt-4 mb-0"><i class="bi bi-lightbulb me-1"></i>No algorithm is best for every input. Optimal never has more faults than the others for the same string, but LRU or FIFO can sometimes tie with it, and FIFO can beat LRU on some strings.</div>
+  </div>
+</section>
+
+<footer class="footer text-light py-4" id="footer">
+  <div class="container text-center">
+    <h5 class="mb-1"><i class="bi bi-cpu-fill me-2"></i>Page Replacement Algorithm Visualizer</h5>
+    <p class="mb-1 small">Operating Systems Simulation Project &bull; Built with HTML5, CSS3, JavaScript, Bootstrap 5 and Chart.js</p>
+    <p class="mb-0 small opacity-75">Submitted by: Mansoor&nbsp;|&nbsp; Roll No: 153 &nbsp;|&nbsp; Course: Operating Systems</p>
+  </div>
+</footer>
+
+<script src="assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
